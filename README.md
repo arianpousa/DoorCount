@@ -1,6 +1,6 @@
 # DoorCount — foot traffic counter for small shops
 
-**Live app:** _add your Netlify URL here_  ·  **How it works and test results:** `/how-it-works.html`
+**Live app:** https://door-count.netlify.app  ·  **How it works and test results:** https://door-count.netlify.app/how-it-works.html
 
 ## What it does
 DoorCount counts the people who walk **in** and **out** of a doorway, using video from a phone or webcam. You prop a phone above or beside the door, upload or record a clip (or use the live camera), and the app shows:
