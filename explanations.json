@@ -1,0 +1,22 @@
+{
+  "medium_02": {
+    "title": "Two people pass each other right on the line",
+    "why": "One person walking in and one walking out (about 25 px apart) reach the counting line within three frames of each other. For those frames their foreground blobs touch, so the contour step sees one large shape (the single green box on the line). The tracker can only attach that shape to one ID (ID 2 here). The other ID (ID 1) is left with no blob, and when the two people separate the tracker has to guess which blob is which. Neither person is seen moving cleanly from one side of the line to the other, so both crossings are missed. Background subtraction can only separate people when there is floor between them. Fixing this needs a detector that finds people individually (for example a deep-learning person detector) or a camera mounted higher, so people overlap less."
+  },
+  "hard_merge_02": {
+    "title": "Pairs walking shoulder to shoulder count as one",
+    "why": "Each pair walks side by side, 40 px apart, at the same speed. After the morphological closing and dilation (which are there to stop one person splitting into two blobs), the gap between them is filled and the mask shows one wide blob (right). The contour step finds one shape, the tracker follows one ID, and each pair is counted once instead of twice. This is the main trade-off in the mask clean-up: less dilation would keep pairs apart but break single people into pieces. A possible fix is to estimate how many people a blob holds from its width or area compared with a typical single person."
+  },
+  "hard_merge_01": {
+    "title": "Couple entering together counts as one",
+    "why": "Same cause as the other side-by-side case: two shoulder-to-shoulder walkers form one blob, so one crossing is recorded instead of two."
+  },
+  "medium_04": {
+    "title": "One person close behind another",
+    "why": "Two people walk out 25 px apart in x while one catches up with the other, so their blobs merge near the line and one crossing is lost."
+  },
+  "medium_05": {
+    "title": "Walkers in single file merge",
+    "why": "Two people follow the same path a short distance apart. Their blobs join into one tall shape near the line, so the tracker records one crossing."
+  }
+}

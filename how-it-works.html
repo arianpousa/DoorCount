@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works — DoorCount</title>
+  <meta name="description" content="The computer vision behind DoorCount and how accurate it is on a 20-clip test set.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="doc">
+  <header>
+    <a class="brand" href="index.html">
+      <span class="logo" aria-hidden="true">⇅</span>
+      <span><strong>DoorCount</strong><small>Foot traffic counter for small shops</small></span>
+    </a>
+    <nav><a href="index.html">Counter</a><a href="how-it-works.html" class="active">How it works</a></nav>
+    <div id="cvStatus" class="status loading">Loading OpenCV…</div>
+  </header>
+
+  <article>
+    <h1>How it works</h1>
+    <p class="lead">DoorCount is for a small shop owner who wants to know how many customers come in each hour (to plan staff, or to see whether a promotion worked) without buying a commercial people-counter or standing at the door with a tally clicker. A phone propped above the door films the doorway, and the app counts every person who crosses a line, and in which direction.</p>
+
+    <h2>The pipeline</h2>
+    <div class="flow">
+      <div><b>Frame</b><span>clip stepped frame by frame, or live camera</span></div>
+      <div><b>Foreground mask</b><span>MOG2 + threshold + morphology</span></div>
+      <div><b>Contours</b><span>outline, measure, filter by area</span></div>
+      <div><b>Tracking</b><span>persistent ID per person</span></div>
+      <div><b>Count</b><span>ID crosses line → in / out</span></div>
+    </div>
+
+    <h2>Computer vision techniques</h2>
+    <div class="tableWrap">
+      <table class="tech">
+        <thead><tr><th>Technique</th><th>Group · Lab</th><th>What it does in DoorCount</th><th>File</th></tr></thead>
+        <tbody>
+          <tr><td>Reading and processing video frame by frame</td><td>B · Lab 04</td>
+            <td>Steps through an uploaded or recorded clip at a fixed rate by seeking, so a slow phone gives the same count as a laptop. The live camera is processed in real time.</td><td><code>js/cv/frames.js</code></td></tr>
+          <tr><td>Pixel arithmetic, thresholding and masks</td><td>A · Labs 01–02</td>
+            <td>MOG2 background subtraction marks pixels that differ from the learned empty doorway. A threshold at 200 removes shadows (MOG2 labels them 127). Morphological opening, closing and dilation turn the result into one clean blob per person.</td><td><code>js/cv/foreground.js</code></td></tr>
+          <tr><td>Contours, counting and shape measurement</td><td>B · Lab 05</td>
+            <td>Traces each blob's outline, measures its area and rejects anything smaller than a person, then produces a bounding box and centroid.</td><td><code>js/cv/contours.js</code></td></tr>
+          <tr><td>Object tracking</td><td>B · Lab 16</td>
+            <td>A centroid tracker gives each person an ID that stays the same from frame to frame, so the app can see that person's centroid move from one side of the line to the other and count the crossing with its direction. IDs that leave through the frame edge are dropped straight away.</td><td><code>js/cv/tracker.js</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Line-crossing logic and drawing: <code>js/cv/pipeline.js</code>. Evaluation runner: <code>js/eval.js</code>. All of it runs in your browser with OpenCV.js (WebAssembly).</p>
+
+    <h2>Why these techniques</h2>
+    <p>A phone propped by the door doesn't move, so <b>background subtraction</b> is the cheapest reliable way to find people. It needs no trained model to download, runs in real time on a phone, and never has to recognise anyone. A deep-learning person detector would cope better with crowds, but it would add a large model download and much more computation on every frame. <b>Contour area</b> filters out noise without any training. <b>Centroid tracking</b> is enough because people move only a few pixels between frames at 30 fps, and it is what turns detections in single frames into crossings with a direction, which a detector run on each frame separately cannot do.</p>
+
+    <h2>How well it works</h2>
+    <p>The test set has <b>20 invented clips</b> of a doorway seen from above, made by <code>tools/make_testset.py</code>. Because the clips are generated, the right answer for every clip is known exactly, and no real customers had to be filmed. There are 6 easy clips (well-separated walkers), 6 medium clips (several people at once, both directions, mixed speeds) and 8 hard clips, each built around one condition that breaks simple background subtraction: people walking shoulder to shoulder, lights switching on or off, clothes that match the floor, heavy sensor noise and cast shadows. Each clip was run through the same code and default settings as the counter page.</p>
+
+    <div class="tiles wide" id="headline">
+      <div class="tile"><span class="label">People counted correctly</span><span class="value" id="hAcc">—</span><span class="sub" id="hAccSub"></span></div>
+      <div class="tile"><span class="label">Clips exactly right</span><span class="value" id="hExact">—</span><span class="sub">in and out both correct</span></div>
+      <div class="tile"><span class="label">Mean count error</span><span class="value" id="hMae">—</span><span class="sub">people per clip</span></div>
+    </div>
+
+    <h3>Results by difficulty</h3>
+    <div class="tableWrap">
+      <table>
+        <thead><tr><th>Difficulty</th><th>Clips</th><th>Exactly right</th><th>People</th><th>Counted correctly</th><th>Missed</th><th>Extra (false counts)</th></tr></thead>
+        <tbody id="diffBody"></tbody>
+      </table>
+    </div>
+
+    <h3>Every clip</h3>
+    <div class="tableWrap tall">
+      <table>
+        <thead><tr><th>Clip</th><th>Condition</th><th>Right answer (in / out)</th><th>App (in / out)</th><th>Result</th></tr></thead>
+        <tbody id="clipBody"></tbody>
+      </table>
+    </div>
+
+    <div class="rerun">
+      <button class="btn primary" id="rerunBtn" disabled>Re-run the test set in this browser</button>
+      <span class="hint" id="rerunInfo">Results above come from <span id="bakedWhen">a saved run</span>. Re-running takes about a minute and replaces them with a live result from your device.</span>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <canvas id="evalOut" class="evalPreview" hidden></canvas>
+
+    <h2>Where it gets it wrong</h2>
+    <div id="failures" class="failures"></div>
+
+    <h2>Limits and responsible use</h2>
+    <ul>
+      <li><b>Fixed camera only.</b> If the phone moves, the whole frame looks like it's moving and the counts become meaningless.</li>
+      <li><b>Groups are undercounted.</b> People walking shoulder to shoulder merge into one blob. Treat the count as a lower bound at busy times.</li>
+      <li><b>Lighting changes cause false counts.</b> A sudden change in brightness can briefly turn the whole frame into foreground.</li>
+      <li><b>Good for trends, not for audits.</b> The count is good enough for comparing hours and days. Don't use it for fire-code occupancy limits or anything where a miscount puts people at risk.</li>
+      <li><b>Privacy.</b> Video is processed on the device and never uploaded. The app doesn't detect or recognise faces; people are just moving shapes. Still put up a notice that a camera is in use, and follow local rules on recording customers.</li>
+      <li><b>Found by testing.</b> The first version counted each ID only once. When two people passed each other, the tracker could hand one person's ID to the other, so that person was never counted. The app now counts every crossing, with a small dead band around the line. That fix raised the score from 86% to 90% of people counted correctly.</li>
+      <li><b>Test set.</b> The clips are invented and top-down. Real doorways (angled views, reflections, strollers, pets) will score lower, so check your own setup with the "Check against your own count" panel on the counter page.</li>
+    </ul>
+
+    <h2>Credits</h2>
+    <ul>
+      <li>OpenCV.js 4.10, compiled to WebAssembly: <a href="https://opencv.org">opencv.org</a> (Apache 2.0), packaged as <a href="https://www.npmjs.com/package/@techstark/opencv-js">@techstark/opencv-js</a>.</li>
+      <li>Background subtraction: Z. Zivkovic, "Improved adaptive Gaussian mixture model for background subtraction," ICPR 2004 (the MOG2 algorithm).</li>
+      <li>Test clips: invented, generated by <code>tools/make_testset.py</code> in this project. No real people appear in them.</li>
+    </ul>
+  </article>
+
+  <footer>DoorCount · computer vision final project</footer>
+
+  <video id="video" playsinline muted hidden></video>
+  <canvas id="srcCanvas" hidden></canvas>
+
+  <script src="js/cv/frames.js"></script>
+  <script src="js/cv/foreground.js"></script>
+  <script src="js/cv/contours.js"></script>
+  <script src="js/cv/tracker.js"></script>
+  <script src="js/cv/pipeline.js"></script>
+  <script src="js/eval.js"></script>
+  <script src="js/how.js"></script>
+  <script async src="opencv.js" onload="__onOpenCv()" onerror="__onOpenCvError()"></script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+{
+ "generated": "2026-12-08",
+ "results": [
+  {
+   "id": "easy_01",
+   "difficulty": "easy",
+   "note": "Well-separated walkers, good contrast.",
+   "truth": {
+    "in": 0,
+    "out": 1
+   },
+   "pred": {
+    "in": 0,
+    "out": 1
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 1,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 110,
+    "boxes": 1
+   }
+  },
+  {
+   "id": "easy_02",
+   "difficulty": "easy",
+   "note": "Well-separated walkers, good contrast.",
+   "truth": {
+    "in": 1,
+    "out": 1
+   },
+   "pred": {
+    "in": 1,
+    "out": 1
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 2,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 131,
+    "boxes": 2
+   }
+  },
+  {
+   "id": "easy_03",
+   "difficulty": "easy",
+   "note": "Well-separated walkers, good contrast.",
+   "truth": {
+    "in": 1,
+    "out": 1
+   },
+   "pred": {
+    "in": 1,
+    "out": 1
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 2,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 131,
+    "boxes": 2
+   }
+  },
+  {
+   "id": "easy_04",
+   "difficulty": "easy",
+   "note": "Well-separated walkers, good contrast.",
+   "truth": {
+    "in": 2,
+    "out": 1
+   },
+   "pred": {
+    "in": 2,
+    "out": 1
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 3,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 151,
+    "boxes": 2
+   }
+  },
+  {
+   "id": "easy_05",
+   "difficulty": "easy",
+   "note": "Well-separated walkers, good contrast.",
+   "truth": {
+    "in": 3,
+    "out": 0
+   },
+   "pred": {
+    "in": 3,
+    "out": 0
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 3,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 151,
+    "boxes": 2
+   }
+  },
+  {
+   "id": "easy_06",
+   "difficulty": "easy",
+   "note": "Well-separated walkers, good contrast.",
+   "truth": {
+    "in": 1,
+    "out": 3
+   },
+   "pred": {
+    "in": 1,
+    "out": 3
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 4,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 171,
+    "boxes": 2
+   }
+  },
+  {
+   "id": "medium_01",
+   "difficulty": "medium",
+   "note": "Several people at once, mixed directions and speeds.",
+   "truth": {
+    "in": 2,
+    "out": 3
+   },
+   "pred": {
+    "in": 2,
+    "out": 3
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 5,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 155,
+    "boxes": 4
+   }
+  },
+  {
+   "id": "medium_02",
+   "difficulty": "medium",
+   "note": "Several people at once, mixed directions and speeds.",
+   "truth": {
+    "in": 1,
+    "out": 4
+   },
+   "pred": {
+    "in": 0,
+    "out": 3
+   },
+   "exact": false,
+   "absError": 2,
+   "correct": 3,
+   "missed": 2,
+   "extra": 0,
+   "snapshot": {
+    "frame": 133,
+    "boxes": 4
+   }
+  },
+  {
+   "id": "medium_03",
+   "difficulty": "medium",
+   "note": "Several people at once, mixed directions and speeds.",
+   "truth": {
+    "in": 2,
+    "out": 4
+   },
+   "pred": {
+    "in": 2,
+    "out": 4
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 6,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 166,
+    "boxes": 3
+   }
+  },
+  {
+   "id": "medium_04",
+   "difficulty": "medium",
+   "note": "Several people at once, mixed directions and speeds.",
+   "truth": {
+    "in": 3,
+    "out": 3
+   },
+   "pred": {
+    "in": 3,
+    "out": 2
+   },
+   "exact": false,
+   "absError": 1,
+   "correct": 5,
+   "missed": 1,
+   "extra": 0,
+   "snapshot": {
+    "frame": 190,
+    "boxes": 2
+   }
+  },
+  {
+   "id": "medium_05",
+   "difficulty": "medium",
+   "note": "Several people at once, mixed directions and speeds.",
+   "truth": {
+    "in": 2,
+    "out": 5
+   },
+   "pred": {
+    "in": 2,
+    "out": 4
+   },
+   "exact": false,
+   "absError": 1,
+   "correct": 6,
+   "missed": 1,
+   "extra": 0,
+   "snapshot": {
+    "frame": 205,
+    "boxes": 2
+   }
+  },
+  {
+   "id": "medium_06",
+   "difficulty": "medium",
+   "note": "Several people at once, mixed directions and speeds.",
+   "truth": {
+    "in": 5,
+    "out": 3
+   },
+   "pred": {
+    "in": 5,
+    "out": 3
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 8,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 189,
+    "boxes": 3
+   }
+  },
+  {
+   "id": "hard_merge_01",
+   "difficulty": "hard",
+   "note": "Two people walk in shoulder to shoulder.",
+   "truth": {
+    "in": 2,
+    "out": 1
+   },
+   "pred": {
+    "in": 1,
+    "out": 1
+   },
+   "exact": false,
+   "absError": 1,
+   "correct": 2,
+   "missed": 1,
+   "extra": 0,
+   "snapshot": {
+    "frame": 95,
+    "boxes": 2
+   }
+  },
+  {
+   "id": "hard_merge_02",
+   "difficulty": "hard",
+   "note": "Two side-by-side pairs, one each direction.",
+   "truth": {
+    "in": 2,
+    "out": 2
+   },
+   "pred": {
+    "in": 1,
+    "out": 1
+   },
+   "exact": false,
+   "absError": 2,
+   "correct": 2,
+   "missed": 2,
+   "extra": 0,
+   "snapshot": {
+    "frame": 80,
+    "boxes": 1
+   }
+  },
+  {
+   "id": "hard_light_01",
+   "difficulty": "hard",
+   "note": "Lights switch on mid-clip (brightness +45%).",
+   "truth": {
+    "in": 1,
+    "out": 1
+   },
+   "pred": {
+    "in": 1,
+    "out": 1
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 2,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 110,
+    "boxes": 1
+   }
+  },
+  {
+   "id": "hard_light_02",
+   "difficulty": "hard",
+   "note": "Cloud / lights dimmed mid-clip (brightness -40%).",
+   "truth": {
+    "in": 1,
+    "out": 1
+   },
+   "pred": {
+    "in": 1,
+    "out": 1
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 2,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 155,
+    "boxes": 1
+   }
+  },
+  {
+   "id": "hard_contrast_01",
+   "difficulty": "hard",
+   "note": "One person's clothes almost match the floor.",
+   "truth": {
+    "in": 1,
+    "out": 1
+   },
+   "pred": {
+    "in": 1,
+    "out": 1
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 2,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 90,
+    "boxes": 1
+   }
+  },
+  {
+   "id": "hard_noise_01",
+   "difficulty": "hard",
+   "note": "Heavy sensor noise (low-light phone camera).",
+   "truth": {
+    "in": 1,
+    "out": 2
+   },
+   "pred": {
+    "in": 1,
+    "out": 2
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 3,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 100,
+    "boxes": 2
+   }
+  },
+  {
+   "id": "hard_shadow_01",
+   "difficulty": "hard",
+   "note": "Low sun casts a shadow beside each walker.",
+   "truth": {
+    "in": 1,
+    "out": 1
+   },
+   "pred": {
+    "in": 1,
+    "out": 1
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 2,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 90,
+    "boxes": 1
+   }
+  },
+  {
+   "id": "hard_light_bg_01",
+   "difficulty": "hard",
+   "note": "White shirt on a bright floor.",
+   "truth": {
+    "in": 1,
+    "out": 1
+   },
+   "pred": {
+    "in": 1,
+    "out": 1
+   },
+   "exact": true,
+   "absError": 0,
+   "correct": 2,
+   "missed": 0,
+   "extra": 0,
+   "snapshot": {
+    "frame": 90,
+    "boxes": 1
+   }
+  }
+ ]
+}

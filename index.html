@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DoorCount — foot traffic counter for small shops</title>
+  <meta name="description" content="Count customers walking in and out of your shop from a phone propped by the door. Runs entirely in your browser with OpenCV.js.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">
+      <span class="logo" aria-hidden="true">⇅</span>
+      <span><strong>DoorCount</strong><small>Foot traffic counter for small shops</small></span>
+    </a>
+    <nav><a href="index.html" class="active">Counter</a><a href="how-it-works.html">How it works</a></nav>
+    <div id="cvStatus" class="status loading">Loading OpenCV…</div>
+  </header>
+
+  <section class="hero">
+    <h1>How many customers walked in today?</h1>
+    <p>For owners of small shops, cafés and market stalls who need hourly visitor counts to plan staff and judge promotions, but don't have a people-counter. Point a phone at the door from above, and DoorCount counts everyone who walks <b>in</b> and <b>out</b>.</p>
+  </section>
+
+  <main>
+    <section class="panel sources">
+      <h2>1 · Choose a video</h2>
+      <div class="btnrow">
+        <label class="btn">
+          <input type="file" id="fileInput" accept="video/*" hidden>
+          Upload a clip
+        </label>
+        <label class="btn" id="recordLabel">
+          <input type="file" id="captureInput" accept="video/*" capture="environment" hidden>
+          Record a clip
+        </label>
+        <button class="btn" id="camBtn">Live camera</button>
+        <button class="btn ghost" id="demoBtn">Try a demo clip</button>
+      </div>
+      <p class="hint" id="sourceInfo">Tip: hold the phone still above or beside the door, with the doorway empty for the first second so the app can learn the background.</p>
+    </section>
+
+    <section class="stage">
+      <div class="canvases" id="canvases">
+        <div class="canvasWrap">
+          <canvas id="outCanvas" width="640" height="360"></canvas>
+          <div class="overlayHint" id="dragHint">Tap or drag on the video to move the counting line</div>
+        </div>
+        <div class="canvasWrap" id="maskWrap" hidden>
+          <canvas id="maskCanvas" width="640" height="360"></canvas>
+          <span class="tag">Foreground mask</span>
+        </div>
+      </div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="btnrow">
+        <button class="btn primary" id="startBtn" disabled>Start counting</button>
+        <button class="btn" id="stopBtn" disabled>Stop</button>
+        <label class="toggle"><input type="checkbox" id="maskToggle"> Show mask</label>
+        <label class="toggle"><input type="checkbox" id="recordToggle"> Save annotated video</label>
+      </div>
+    </section>
+
+    <section class="panel counts">
+      <h2>Counts</h2>
+      <div class="tiles">
+        <div class="tile in"><span class="label">In</span><span class="value" id="inCount">0</span></div>
+        <div class="tile out"><span class="label">Out</span><span class="value" id="outCount">0</span></div>
+        <div class="tile inside"><span class="label">Inside now</span><span class="value" id="insideCount">0</span></div>
+      </div>
+      <div class="meta" id="metaInfo">Frames: 0 · Tracked now: 0</div>
+    </section>
+
+    <section class="panel settings">
+      <h2>2 · Settings</h2>
+      <div class="field">
+        <label for="lineRange">Counting line <output id="lineOut">0.50</output></label>
+        <input type="range" id="lineRange" min="0.05" max="0.95" step="0.01" value="0.5">
+      </div>
+      <label class="toggle"><input type="checkbox" id="verticalToggle"> Vertical line (people walk left / right)</label>
+      <label class="toggle"><input type="checkbox" id="swapToggle"> Swap in / out</label>
+      <details>
+        <summary>Detection settings</summary>
+        <div class="field"><label for="minArea">Min person size (px²) <output id="minAreaOut"></output></label>
+          <input type="range" id="minArea" min="100" max="8000" step="50" value="800"></div>
+        <div class="field"><label for="varThr">Background sensitivity <output id="varThrOut"></output></label>
+          <input type="range" id="varThr" min="8" max="150" step="1" value="50"></div>
+        <div class="field"><label for="maxDist">Max move between frames (px) <output id="maxDistOut"></output></label>
+          <input type="range" id="maxDist" min="10" max="250" step="5" value="80"></div>
+        <div class="field"><label for="maxGone">Frames before a person is forgotten <output id="maxGoneOut"></output></label>
+          <input type="range" id="maxGone" min="1" max="60" step="1" value="15"></div>
+        <div class="field"><label for="warmup">Warm-up frames <output id="warmupOut"></output></label>
+          <input type="range" id="warmup" min="0" max="150" step="5" value="30"></div>
+        <div class="field"><label for="fpsSel">Frames analysed per second (clips)</label>
+          <select id="fpsSel"><option value="10">10 (fastest)</option><option value="15">15</option><option value="30" selected>30 (most accurate)</option></select></div>
+        <p class="hint">Applied on the next start. Noise counted as people → raise min size. Lights flicker → lower sensitivity. IDs swap → lower max move.</p>
+      </details>
+    </section>
+
+    <section class="panel chartPanel">
+      <h2>Visits over time</h2>
+      <canvas id="chartCanvas" height="220"></canvas>
+    </section>
+
+    <section class="panel events">
+      <div class="eventsHead">
+        <h2>Event log</h2>
+        <div class="btnrow">
+          <button class="btn small" id="csvBtn" disabled>Download CSV</button>
+          <a class="btn small" id="videoLink" hidden download="doorcount.webm">Download video</a>
+        </div>
+      </div>
+      <div class="tableWrap">
+        <table>
+          <thead><tr><th>Time</th><th>Frame</th><th>ID</th><th>Direction</th></tr></thead>
+          <tbody id="eventsBody"><tr class="empty"><td colspan="4">No one counted yet</td></tr></tbody>
+        </table>
+      </div>
+      <h3>Per-minute summary</h3>
+      <div class="tableWrap">
+        <table>
+          <thead><tr><th>Minute</th><th>In</th><th>Out</th></tr></thead>
+          <tbody id="summaryBody"><tr class="empty"><td colspan="3">—</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel validate">
+      <h2>3 · Check against your own count</h2>
+      <p class="hint">Count by hand while watching the clip, then compare.</p>
+      <div class="valGrid">
+        <label>You counted in <input type="number" id="manIn" min="0" value="0"></label>
+        <label>You counted out <input type="number" id="manOut" min="0" value="0"></label>
+        <button class="btn small" id="valBtn">Compare</button>
+      </div>
+      <div id="valOut" class="valOut"></div>
+    </section>
+
+    <section class="panel privacy">
+      <h2>Privacy</h2>
+      <p>Your video never leaves this device: every frame is processed in the browser by OpenCV.js. Nothing is uploaded, stored or sent. People are counted as moving shapes, not recognised. Tell customers if a camera is running, and follow local rules on recording.</p>
+    </section>
+  </main>
+
+  <footer>DoorCount · computer vision final project · <a href="how-it-works.html">How it works and how well it works</a></footer>
+
+  <video id="video" playsinline muted hidden></video>
+  <canvas id="srcCanvas" hidden></canvas>
+
+  <script src="js/cv/frames.js"></script>
+  <script src="js/cv/foreground.js"></script>
+  <script src="js/cv/contours.js"></script>
+  <script src="js/cv/tracker.js"></script>
+  <script src="js/cv/pipeline.js"></script>
+  <script src="js/app.js"></script>
+  <script async src="opencv.js" onload="__onOpenCv()" onerror="__onOpenCvError()"></script>
+</body>
+</html>
