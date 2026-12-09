@@ -172,7 +172,9 @@ async function startRun() {
     if (source.kind === 'clip') {
       await TC.frames.stepClip(video, srcCanvas, fps, async (i, t) => {
         onFrame(i, t);
-        if (i % 3 === 0) await new Promise((r) => requestAnimationFrame(r)); // keep the page responsive
+        // Keep the page responsive. requestAnimationFrame pauses while the tab is hidden,
+        // so fall back to a timer then: counting continues if the user switches tabs or apps.
+        if (i % 3 === 0) await new Promise((r) => (document.hidden ? setTimeout(r, 0) : requestAnimationFrame(r)));
       }, () => stopRequested, setProgress);
     } else {
       await TC.frames.liveCamera(video, srcCanvas, onFrame, () => stopRequested);
